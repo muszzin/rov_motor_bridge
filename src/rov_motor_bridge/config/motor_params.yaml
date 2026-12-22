@@ -1,0 +1,48 @@
+# Shared configuration for ROV Motor Control Firmware Simulator & ROS 2 Bridge.
+#
+# REP-103 body-frame convention:
+#   +x = forward (surge), +y = left (sway), +z = up (heave), +wz = yaw left (CCW)
+#
+# Thruster order:
+#   4-thruster X-config (default): [FL, FR, RL, RR]
+#   6-thruster config (optional):  [FL, FR, RL, RR, VL, VR]
+
+firmware_sim:
+  ros__parameters:
+    # Local IPC (UDP loopback) settings
+    udp_host: "127.0.0.1"
+    udp_port: 5005
+    telemetry_host: "127.0.0.1"
+    telemetry_port: 5006
+
+    # Control loop & safety failsafe
+    rate_hz: 50.0
+    watchdog_timeout_s: 0.5
+
+    # Thruster mixer settings
+    max_rpm: 3000.0
+    k_yaw: 1.0
+    thrust_curve: "linear"            # "linear" or "quadratic" (RPM ~ sqrt(|u|))
+    enable_vertical_thrusters: false  # set true to append [VL, VR] for heave (+z)
+
+    # Motor response physics
+    tau_s: 0.20                       # 1st-order inertia lag time constant (s)
+    max_accel_rpm_s: 2500.0           # slew-rate limit (50 RPM per 0.02 s tick)
+    deadband_rpm: 50.0                # |target| < deadband -> 0 RPM
+    noise_std_rpm: 5.0                # tachometer noise std dev (0.0 for noiseless)
+
+motor_bridge_node:
+  ros__parameters:
+    # Local IPC (UDP loopback) settings — must match firmware_sim
+    udp_host: "127.0.0.1"
+    udp_port: 5005
+    telemetry_host: "127.0.0.1"
+    telemetry_port: 5006
+
+    # ROS 2 publish rate & topics
+    publish_rate_hz: 50.0
+    publish_status_topic: true
+    cmd_vel_topic: "/cmd_vel"
+    motor_rpm_topic: "/motor_rpm"
+    motor_rpm_target_topic: "/motor_rpm_target"
+    motor_status_topic: "/motor_status"
